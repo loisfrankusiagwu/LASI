@@ -28,6 +28,10 @@ npm run build
 - Show uncertainty and confidence where relevant.
 - Keep consequential decisions under appropriate human oversight.
 
+## Quality checks
+
+GitHub Actions runs a TypeScript check and production build on pushes and pull requests targeting `development`.
+
 ## Current foundation
 
 - Responsive dashboard shell
