@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102d24"><meta name="description" content="LASI — Loivora Agricultural Super Intelligence">
+  <title>LASI | Agricultural Intelligence</title><link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="auth-screen" class="auth-screen">
+  <div class="auth-brand"><div class="brand-mark">L</div><span>LOIVORA <b>·</b> LASI</span></div>
+  <div class="auth-layout">
+    <section class="auth-story"><div class="eyebrow light">AGRICULTURAL SUPER INTELLIGENCE</div><h1>Better decisions<br>start with <em>better insight.</em></h1><p>One connected workspace for crop intelligence, farm risks and informed agricultural decisions.</p><div class="auth-stats"><div><b>04</b><span>Priority crops</span></div><div><b>01</b><span>Connected vision</span></div><div><b>∞</b><span>Possibilities</span></div></div><div class="story-note">Built for farmers, researchers and agricultural officers.</div></section>
+    <section class="auth-card"><div class="auth-tabs"><button class="auth-tab active" data-auth-tab="login">Log in</button><button class="auth-tab" data-auth-tab="signup">Create account</button></div>
+      <h2 id="auth-title">Welcome back</h2><p class="muted" id="auth-subtitle">Sign in to your LASI workspace.</p>
+      <form id="auth-form"><label>Email address<input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required></label><label>Password<input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required></label><button class="btn primary full" id="auth-submit" type="submit">Log in <span>→</span></button></form>
+      <button id="forgot-password" class="text-button">Forgot password?</button><div class="auth-divider"><span>OR</span></div>
+      <button class="btn secondary full" id="preview-mode">Explore prototype <span>↗</span></button>
+      <p class="auth-foot" id="auth-status">Secure sign-in is activated when a Supabase project is connected. Prototype preview is available now.</p>
+    </section>
+  </div><div class="auth-bottom">© 2026 LOIVORA INNOVATION PROGRAM <span>RESPONSIBLE INTELLIGENCE. REAL-WORLD IMPACT.</span></div>
+</div>
+<div id="app" class="app-shell hidden">
+  <aside class="sidebar" id="sidebar"><div class="side-brand"><div class="brand-mark">L</div><div><b>LASI</b><small>LOIVORA INTELLIGENCE</small></div><button id="close-sidebar" class="icon-btn mobile-only" aria-label="Close menu">×</button></div>
+    <div class="workspace-label">WORKSPACE</div><nav id="main-nav">
+      <button class="nav-link active" data-page="overview"><span>◫</span> Overview</button>
+      <button class="nav-link" data-page="digital-twin"><span>◈</span> Agricultural Twin</button>
+      <button class="nav-link" data-page="risk"><span>⌁</span> Risk intelligence <i class="nav-count">3</i></button>
+      <button class="nav-link" data-page="scenarios"><span>◉</span> Scenario lab</button>
+      <button class="nav-link" data-page="monitoring"><span>▧</span> Crop monitoring</button>
+      <button class="nav-link" data-page="markets"><span>↗</span> Market intelligence</button>
+      <div class="nav-divider"></div><div class="workspace-label">KNOWLEDGE & OPERATIONS</div>
+      <button class="nav-link" data-page="data"><span>▤</span> Data explorer</button>
+      <button class="nav-link" data-page="verification"><span>✓</span> Research & verification</button>
+      <button class="nav-link" data-page="alerts"><span>◎</span> Alerts & signals</button>
+      <button class="nav-link" data-page="team"><span>▦</span> Team workspace</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="responsible-card"><div class="shield">◇</div><b>Responsible AI</b><p>Human review, traceable sources and transparent uncertainty.</p><span class="status-dot"></span> Principles enabled</div><button class="nav-link" data-page="settings"><span>⚙</span> Settings</button><div class="profile-mini"><div class="avatar">L</div><div><b id="side-user">LASI Preview</b><small id="side-role">Workspace access</small></div><button id="logout" class="icon-btn" title="Log out">↗</button></div></div>
+  </aside>
+  <main class="main-area"><header class="topbar"><button id="open-sidebar" class="icon-btn mobile-only" aria-label="Open menu">☰</button><div class="crumb"><span>Workspace</span><b>/</b><strong id="page-crumb">Overview</strong></div><div class="top-actions"><span class="prototype-pill"><i></i> PROTOTYPE DATA</span><button class="icon-btn" id="top-alerts" title="Alerts">♧</button><div class="avatar small">L</div></div></header>
+    <div class="page-wrap"><div id="page-content"></div><footer class="app-footer"><span>LASI · LOIVORA INNOVATION PROGRAM</span><span>Illustrative prototype · Not for farm-critical decisions</span></footer></div>
+  </main>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+</body></html>
