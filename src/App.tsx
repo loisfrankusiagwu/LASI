@@ -1,13 +1,13 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { Activity, ArrowUpRight, Bell, Check, ChevronDown, CloudSun, Command, Database, Download, ExternalLink, FileCheck2, Globe2, Info, Leaf, MapPin, Menu, Plus, Search, ShieldCheck, SlidersHorizontal, Sprout, Trash2, TrendingUp, Waves, X, AlertTriangle } from 'lucide-react'
 
-type ModuleKey = 'Overview' | 'Agricultural Twin' | 'Risk Intelligence' | 'Scenario Lab' | 'Field Records' | 'Market Intelligence' | 'Data Explorer' | 'Verification Desk'
+type ModuleKey = 'Overview' | 'Agricultural Twin' | 'Risk Intelligence' | 'Scenario Lab' | 'Field Records' | 'Market Intelligence' | 'Data Explorer' | 'Verification Desk' | 'Engineering Blueprint'
 type FieldRecord = { id: string; name: string; crop: string; location: string; area: number; stage: string }
 const modules: { label: ModuleKey; icon: typeof Leaf; tag?: string }[] = [
   { label: 'Overview', icon: Command }, { label: 'Agricultural Twin', icon: Globe2, tag: 'CORE' },
   { label: 'Risk Intelligence', icon: ShieldCheck }, { label: 'Scenario Lab', icon: SlidersHorizontal, tag: 'BETA' },
   { label: 'Field Records', icon: Sprout }, { label: 'Market Intelligence', icon: TrendingUp },
-  { label: 'Data Explorer', icon: Waves }, { label: 'Verification Desk', icon: FileCheck2 },
+  { label: 'Data Explorer', icon: Waves }, { label: 'Verification Desk', icon: FileCheck2 }, { label: 'Engineering Blueprint', icon: Database, tag: 'NEW' },
 ]
 const sources = [
   { name: 'NASA POWER', category: 'Weather & climate', coverage: 'Global · gridded / point queries', url: 'https://power.larc.nasa.gov/', note: 'Candidate source. Confirm parameter, temporal coverage and attribution for each use.' },
@@ -37,9 +37,16 @@ function App() {
   const [plantingShift, setPlantingShift] = useState(0)
   const [fertilizer, setFertilizer] = useState(60)
   const [notice, setNotice] = useState('')
+  const [isOnline, setIsOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine)
 
   useEffect(() => {
     try { setFields(JSON.parse(localStorage.getItem('lasi-field-records') || '[]') as FieldRecord[]) } catch { setFields([]) }
+  }, [])
+  useEffect(() => {
+    const updateConnection = () => setIsOnline(navigator.onLine)
+    window.addEventListener('online', updateConnection)
+    window.addEventListener('offline', updateConnection)
+    return () => { window.removeEventListener('online', updateConnection); window.removeEventListener('offline', updateConnection) }
   }, [])
   useEffect(() => {
     try { localStorage.setItem('lasi-field-records', JSON.stringify(fields)) } catch { /* storage unavailable */ }
@@ -54,6 +61,7 @@ function App() {
     'Market Intelligence': 'A workspace for traceable commodity and farm-gate price information.',
     'Data Explorer': 'Review candidate datasets, coverage and licence checks before integration.',
     'Verification Desk': 'Track the evidence, provenance and review status behind LASI information.',
+    'Engineering Blueprint': 'The proposed offline-first technical architecture and phased implementation plan for LASI.',
   }
   const riskScore = Math.min(100, Math.round(rainfall * 0.38 + heat * 0.27 + (100 - moisture) * 0.35))
   const riskClass = riskScore >= 70 ? 'Elevated' : riskScore >= 40 ? 'Watch' : 'Lower screening signal'
@@ -99,7 +107,7 @@ function App() {
     </aside>
     {menuOpen && <button className="mobile-scrim" onClick={() => setMenuOpen(false)} aria-label="Close navigation"/>}
     <main className="main-area">
-      <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu size={21}/></button><div className="breadcrumb">Platform <span>/</span> <strong>{active}</strong></div></div><div className="topbar-actions"><button className="icon-button search-toggle" aria-label="Search modules" onClick={() => setSearchOpen(!searchOpen)}><Search size={18}/></button><div className="topbar-divider"/><div className="language-select"><Globe2 size={16}/><span>EN</span></div></div></header>
+      <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu size={21}/></button><div className="breadcrumb">Platform <span>/</span> <strong>{active}</strong></div></div><div className="topbar-actions"><button className="icon-button search-toggle" aria-label="Search modules" onClick={() => setSearchOpen(!searchOpen)}><Search size={18}/></button><div className="topbar-divider"/><div className={'connection-status ' + (isOnline ? 'online' : 'offline')}><span/>{isOnline ? 'ONLINE' : 'OFFLINE'}</div><div className="language-select"><Globe2 size={16}/><span>EN</span></div></div></header>
       {searchOpen && <div className="search-panel"><Search size={17}/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search platform modules..."/><button onClick={()=>{setSearchOpen(false);setQuery('')}} aria-label="Close search"><X size={17}/></button><div className="search-results">{filteredModules.map(m=><button key={m.label} onClick={()=>{navigate(m.label);setSearchOpen(false);setQuery('')}}>{m.label}<ArrowUpRight size={13}/></button>)}</div></div>}
       <div className="content">
         <section className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-dot"/> AGRICULTURAL INTELLIGENCE INFRASTRUCTURE</div><h1>{active==='Overview'?'Welcome to LASI.':active}</h1><p>{descriptions[active]}</p></div><div className="date-chip"><CloudSun size={17}/><span>Prototype workspace</span></div></section>
@@ -139,6 +147,22 @@ function App() {
 
         {active==='Market Intelligence' && <section className="panel module-main"><div className="panel-heading"><div><h3>Market data workspace</h3><p>No live market feed is connected. This page does not show current prices.</p></div><span className="status-pill"><span/> NO LIVE FEED</span></div><div className="market-explainer"><div className="metric-icon"><TrendingUp size={20}/></div><h3>Separate benchmark prices from farm-gate prices</h3><p>Global commodity benchmarks, national producer prices and local market prices describe different parts of the market. Retain geography, market level, unit, currency, date and source for every observation.</p><button className="text-button" onClick={()=>navigate('Data Explorer')}>Review candidate sources <ArrowUpRight size={14}/></button></div></section>}
 
+        {active==='Engineering Blueprint' && <section className="engineering-page">
+          <div className="engineering-intro panel"><div className="engineering-intro-copy"><span className="eyebrow">ENGINEERING DEPARTMENT · PROPOSED TARGET ARCHITECTURE</span><h2>Built for the realities of the field.</h2><p>Keep the current React + TypeScript prototype. Expand it through clear service boundaries so offline capture, secure data storage and agricultural AI can be added without a costly rewrite.</p></div><div className="architecture-status"><span className="status-pill"><span/> BLUEPRINT · NOT ALL CONNECTED</span><strong>{isOnline ? 'Connection available' : 'You are offline'}</strong><small>{isOnline ? 'The browser can reach the internet. LASI backend services are not yet connected.' : 'The current prototype can still show its cached app shell when installed and previously loaded.'}</small></div></div>
+          <div className="section-heading"><div><h2>Target system architecture</h2><p>Modular components with explicit integration boundaries.</p></div></div>
+          <div className="architecture-grid">
+            <article className="architecture-card"><span className="architecture-index">01 · FARMER EXPERIENCE</span><h3>React Native + Expo</h3><p>Future Android-first farmer app for crop photos, voice notes, field observations and local-language guidance.</p><b>PLANNED</b></article>
+            <article className="architecture-card"><span className="architecture-index">02 · OFFICER WORKSPACE</span><h3>React / Next.js</h3><p>Extend the existing web workspace into an officer dashboard for farm records, reviewed reports and outbreak monitoring.</p><b>EXISTING WEB BASE · NEXT.JS LATER</b></article>
+            <article className="architecture-card"><span className="architecture-index">03 · API SERVICES</span><h3>Python + FastAPI</h3><p>Authentication, field records, observation intake, media metadata, weather adapters and controlled alert workflows.</p><b>BACKEND SCAFFOLD NEXT</b></article>
+            <article className="architecture-card"><span className="architecture-index">04 · DATA FOUNDATION</span><h3>PostgreSQL + PostGIS</h3><p>Structured farm and observation records with geospatial queries. Object storage holds photos and audio; the database stores references and metadata.</p><b>PLANNED · NOT CONNECTED</b></article>
+            <article className="architecture-card"><span className="architecture-index">05 · MODEL SERVICES</span><h3>PyTorch → ONNX / LiteRT</h3><p>Train and evaluate models centrally, then export suitable models for supported devices. Every model needs crop- and region-specific validation.</p><b>RESEARCH STAGE</b></article>
+            <article className="architecture-card"><span className="architecture-index">06 · COMMUNICATION</span><h3>WhatsApp + SMS</h3><p>Low-bandwidth alerts and farmer interaction through approved providers, consent, rate limits and clear opt-out controls.</p><b>PLANNED</b></article>
+          </div>
+          <div className="section-heading"><div><h2>How an offline observation should move</h2><p>Capture locally first; upload only after connectivity returns.</p></div></div>
+          <div className="sync-flow"><div><b>1</b><strong>Capture</strong><small>Photo, voice note, crop, location and time</small></div><span>→</span><div><b>2</b><strong>Local queue</strong><small>Encrypted device storage and pending status</small></div><span>→</span><div><b>3</b><strong>Sync API</strong><small>Retry safely when connection returns</small></div><span>→</span><div><b>4</b><strong>Review + analysis</strong><small>Validate input before model or expert review</small></div></div>
+          <div className="engineering-columns"><article className="panel"><h3>Outbreak alert safeguards</h3><ul><li>Group reports by crop, symptom, time window and geographic area.</li><li>Require a minimum number of distinct farms and source-quality checks.</li><li>Mark alerts as suspected until an agronomist or trusted source confirms them.</li><li>Prevent duplicate alerts and provide correction / closure records.</li></ul></article><article className="panel"><h3>Build sequence</h3><ol><li><b>Now:</b> retain this web prototype, add offline-aware interface and define API contracts.</li><li><b>Next:</b> FastAPI health service, PostgreSQL/PostGIS schema and secure media upload.</li><li><b>After:</b> sync queue, authentication, officer review and weather connectors.</li><li><b>Later:</b> validated crop models, ONNX/LiteRT deployment, WhatsApp/SMS and regional alerting.</li></ol></article></div>
+          <div className="warning-note"><Info size={16}/> This page is an engineering plan, not proof that the backend, AI models, database, messaging or offline media synchronisation are already operational. The current field register remains browser-local.</div>
+        </section>}
         <footer className="footer"><span>LASI <b>·</b> A Loivora Innovation Program</span><span>RESPONSIBLE AGRICULTURAL INTELLIGENCE</span></footer>
       </div>
     </main>
