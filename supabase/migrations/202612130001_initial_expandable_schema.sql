@@ -359,4 +359,63 @@ insert into public.crops(crop_code, name, scientific_name, category) values
  ('tomato','Tomato','Solanum lycopersicum','vegetable')
 on conflict (crop_code) do nothing;
 
+
+-- Automatically create a profile when Supabase Auth creates a user.
+create or replace function public.handle_new_auth_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  insert into public.profiles(id, display_name)
+  values (new.id, coalesce(new.raw_user_meta_data ->> 'display_name', new.raw_user_meta_data ->> 'name'))
+  on conflict (id) do nothing;
+  return new;
+end;
+$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+after insert on auth.users
+for each row execute function public.handle_new_auth_user();
+
+-- Secure first-organisation onboarding: creator becomes its first owner.
+create or replace function public.create_organization(
+  org_name text,
+  org_slug text default null,
+  org_type text default 'other'
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $
+declare new_org_id uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required';
+  end if;
+  if nullif(trim(org_name), '') is null then
+    raise exception 'Organization name is required';
+  end if;
+
+  insert into public.profiles(id)
+  values (auth.uid())
+  on conflict (id) do nothing;
+
+  insert into public.organizations(name, slug, organization_type, created_by)
+  values (trim(org_name), nullif(trim(org_slug), ''), coalesce(nullif(trim(org_type), ''), 'other'), auth.uid())
+  returning id into new_org_id;
+
+  insert into public.organization_members(organization_id, user_id, role, status)
+  values (new_org_id, auth.uid(), 'owner', 'active');
+
+  return new_org_id;
+end;
+$;
+
+revoke all on function public.create_organization(text, text, text) from public;
+grant execute on function public.create_organization(text, text, text) to authenticated;
+
 commit;
