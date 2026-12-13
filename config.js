@@ -4,5 +4,5 @@
 */
 window.LASI_CONFIG = {
   supabaseUrl: "https://izlcajikbmpltqojdmnz.supabase.co",
-  supabaseAnonKey: "sb_publishable_8Q5-FjZ82F2sIkiXIgdShA_1EmrMFpM"
+  supabasePublishableKey: "sb_publishable_8Q5-FjZ82F2sIkiXIgdShA_1EmrMFpM"
 };
