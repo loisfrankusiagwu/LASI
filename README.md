@@ -20,20 +20,20 @@ A responsive agricultural intelligence **prototype** for maize, rice, cassava an
 
 Open `index.html` in a browser, or serve the folder with any static web server. For service-worker testing and auth redirects, use an HTTP(S) origin rather than opening the file directly.
 
-## Enable real authentication (free Supabase tier)
+## Supabase authentication
 
-1. Create a project at https://supabase.com/.
-2. In Supabase, open **Authentication → URL Configuration**.
-3. Set the Site URL to your deployed GitHub Pages URL, for example `https://YOUR-USERNAME.github.io/LASI/`.
-4. Add that same URL to the Redirect URLs list.
-5. Open **Project Settings → API** and copy the Project URL and the **anon/public** key.
-6. Replace the two placeholders in `config.js`:
-   - `supabaseUrl`
-   - `supabaseAnonKey`
-7. Commit the updated `config.js`. The anon/public key is designed for browser use; never put a Supabase `service_role` key, database password or other secret in this repository.
-8. In Supabase Auth settings, configure email confirmation and password policies as appropriate. Test signup, confirmation, login, logout and password reset.
+The LASI frontend is configured with the Supabase project URL and browser-safe publishable key in `config.js`. The app includes email sign-up, login, session persistence, logout and password-reset requests. Sign-up confirmation and password-reset links return to the LASI GitHub Pages URL.
 
-The app does not provide secure accounts until these steps are completed. “Explore prototype” is an unauthenticated preview and must not be treated as a protected account.
+Before authentication can work, open the Supabase project and complete these dashboard settings:
+
+1. Go to **Authentication → URL Configuration**.
+2. Set **Site URL** to `https://loisfrankusiagwu.github.io/LASI/`.
+3. Add `https://loisfrankusiagwu.github.io/LASI/**` under **Redirect URLs** and save.
+4. Under **Authentication → Providers → Email**, review the email-confirmation setting. If confirmation is enabled, new users must confirm their email before signing in.
+
+The frontend key is intended for browser use. Never put a Supabase secret key, `service_role` key or database password in this repository.
+
+**Important:** Authentication does not create a farm-data database or make records private by itself. Before storing farmer or field records, create the required tables, enable Row Level Security (RLS), add and test least-privilege policies, and verify that users can access only records they are authorized to see. GitHub Pages is a static frontend; it must never contain privileged database credentials.
 
 ## Publish free with GitHub Pages
 
